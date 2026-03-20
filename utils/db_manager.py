@@ -4,7 +4,7 @@ Handles Supabase integration and data persistence
 """
 
 import os
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from typing import List, Dict, Optional
 from supabase import create_client, Client
 from dotenv import load_dotenv
@@ -53,7 +53,7 @@ class DatabaseManager:
                 'no_price': market['no_price'],
                 'volume': market.get('volume', 0),
                 'liquidity': market.get('liquidity', 0),
-                'timestamp': datetime.utcnow().isoformat()
+                'timestamp': datetime.now(timezone.utc).isoformat()
             }
             
             self.client.table('market_snapshots').insert(data).execute()
@@ -68,8 +68,7 @@ class DatabaseManager:
             return []
         
         try:
-            from datetime import timedelta
-            cutoff = (datetime.utcnow() - timedelta(hours=hours)).isoformat()
+            cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
             
             response = self.client.table('market_snapshots')\
                 .select('*')\
